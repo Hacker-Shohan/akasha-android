@@ -18,9 +18,9 @@ after that, this app is fully self-contained.
   A quick note with no amount saves as a note.
 - **Note tiles:** Random thoughts, Important (auto-pinned), Memory
   (auto-pinned), Daily journal.
-- **Index:** full archive with search, All / Notes / Money / Pinned and
-  category filters with counts, grouped by month and day. Tap an entry
-  to edit or delete it.
+- **Index:** full archive with search, Notes (default) / Money / Pinned
+  and category filters with counts, grouped by month and day. Tap an
+  entry to edit or delete it.
 - **Daily journal:** one entry per day, plain-text editor with autosave
   and word count.
 - **Settings:** currency symbol/code (default $ / USD), Export JSON,

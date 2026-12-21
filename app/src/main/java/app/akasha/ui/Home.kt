@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -101,8 +103,10 @@ fun HomeScreen(
         }
     }
 
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
-        // ---- month hero ----
+        // ---- month hero (hidden while typing so the dock is never clipped) ----
+        if (!imeVisible) {
         GlassCard(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             RoundedCornerShape(28.dp),
@@ -153,6 +157,7 @@ fun HomeScreen(
             }
         }
 
+        }
         Spacer(Modifier.weight(1f))
 
         // ---- capture dock ----

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -49,7 +51,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private sealed interface Filter {
-    data object All : Filter
     data object Notes : Filter
     data object Money : Filter
     data object Pinned : Filter
@@ -65,7 +66,7 @@ fun IndexScreen(
     onToast: (String) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf<Filter>(Filter.All) }
+    var filter by remember { mutableStateOf<Filter>(Filter.Notes) }
     var selected by remember { mutableStateOf<Entry?>(null) }
 
     val counts = remember(entries) {
@@ -76,7 +77,6 @@ fun IndexScreen(
         val q = query.trim().lowercase()
         entries.filter { e ->
             val filterOk = when (val f = filter) {
-                Filter.All -> true
                 Filter.Notes -> e.type == "note"
                 Filter.Money -> e.isMoney
                 Filter.Pinned -> e.pinned
@@ -99,7 +99,7 @@ fun IndexScreen(
             }
     }
 
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             GlassTextField(
                 value = query, onValueChange = { query = it },
@@ -110,7 +110,6 @@ fun IndexScreen(
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip("All", filter == Filter.All) { filter = Filter.All }
                 FilterChip("Notes", filter == Filter.Notes) { filter = Filter.Notes }
                 FilterChip("Money", filter == Filter.Money) { filter = Filter.Money }
                 FilterChip("★ Pinned", filter == Filter.Pinned) { filter = Filter.Pinned }
@@ -296,7 +295,8 @@ private fun EntryDetailSheet(
         contentColor = Ak.ink,
     ) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding()
+            Modifier.fillMaxWidth().imePadding().navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 20.dp)
         ) {
             Row(

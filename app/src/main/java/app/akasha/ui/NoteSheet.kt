@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -19,6 +24,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -52,6 +59,13 @@ fun NoteSheet(
     var text by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val scrollState = rememberScrollState()
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // Writing area wins: when a category is picked / keyboard opens,
+    // scroll so the text field + Save sit fully above the keyboard.
+    LaunchedEffect(selected, imeVisible) {
+        if (selected != null) scrollState.animateScrollTo(scrollState.maxValue)
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -60,7 +74,8 @@ fun NoteSheet(
         contentColor = Ak.ink,
     ) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding()
+            Modifier.fillMaxWidth().imePadding().navigationBarsPadding()
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp).padding(bottom = 20.dp)
         ) {
             Text("✎ New note", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Ak.ink)
@@ -100,14 +115,16 @@ fun NoteSheet(
                                         selected = cat
                                     }
                                 }
-                                .padding(16.dp)
+                                .padding(if (imeVisible) 10.dp else 16.dp)
                         ) {
                             Column {
-                                Text(cat.icon, fontSize = 26.sp)
+                                Text(cat.icon, fontSize = if (imeVisible) 18.sp else 26.sp)
                                 Spacer(Modifier.height(8.dp))
                                 Text(cat.label, color = Ak.ink, fontSize = 15.sp,
                                     fontWeight = FontWeight.ExtraBold)
-                                Text(cat.sub, color = Ak.muted, fontSize = 12.sp)
+                                if (!imeVisible) {
+                                    Text(cat.sub, color = Ak.muted, fontSize = 12.sp)
+                                }
                             }
                         }
                     }
